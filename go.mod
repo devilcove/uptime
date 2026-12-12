@@ -4,6 +4,7 @@ go 1.26.0
 
 require (
 	github.com/devilcove/cookie v0.1.3
+	github.com/go-echarts/go-echarts/v2 v2.7.3
 	go.etcd.io/bbolt v1.5.0
 	golang.org/x/crypto v0.58.0
 	golang.org/x/term v0.47.0

@@ -558,8 +558,8 @@ func getAllNotifications() []Notification {
 }
 
 func getAllMonitorsForDisplay() []MonitorDisplay {
-	display := []MonitorDisplay{}
 	monitors, _ := getMonitors()
+	display := make([]MonitorDisplay, 0, len(monitors))
 	for _, monitor := range monitors {
 		disp := MonitorDisplay{
 			Name:   monitor.Name,

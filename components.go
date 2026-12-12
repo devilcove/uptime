@@ -70,7 +70,7 @@ func inputTableRow(label, name, kind, value, size string) g.Node {
 }
 
 func userTable(users []User) g.Node {
-	rows := []g.Node{}
+	rows := make([]g.Node, 0, len(users)+1)
 	header := h.Tr(
 		h.Th(g.Text("Name")),
 		h.Th(g.Attr("colspan=\"2\""), g.Text("Actions")),
@@ -91,7 +91,7 @@ func userTable(users []User) g.Node {
 
 func statusTable() g.Node {
 	monitors := getAllMonitorsForDisplay()
-	rows := []g.Node{}
+	rows := make([]g.Node, 0, len(monitors)+1)
 	header := h.Tr(
 		h.Th(g.Text("Monitor")),
 		h.Th(g.Text("Uptime")),
@@ -129,7 +129,7 @@ func statusTable() g.Node {
 }
 
 func historyTable(history []Status) g.Node {
-	rows := []g.Node{}
+	rows := make([]g.Node, 0, len(history)+1)
 	header := h.Tr(
 		h.Th(g.Text("Site")),
 		h.Th(g.Text("Status")),
@@ -156,7 +156,7 @@ func historyTable(history []Status) g.Node {
 }
 
 func compactHistoryTable(history []Status, statusOK int) g.Node {
-	rows := []g.Node{}
+	rows := make([]g.Node, 0, len(history)+1)
 	header := h.Tr(
 		h.Th(g.Text("Status")),
 		h.Th(g.Text("Time")),
@@ -243,7 +243,7 @@ func histPurgeDialog(site, value string) g.Node {
 }
 
 func radioGroup(label, name string, radios []Radio) g.Node {
-	inputs := []g.Node{}
+	inputs := make([]g.Node, 0, 2*len(radios))
 	for _, radio := range radios {
 		input := h.Input(
 			h.Name(name),

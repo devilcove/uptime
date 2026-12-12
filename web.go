@@ -48,6 +48,7 @@ func web(ctx context.Context, wg *sync.WaitGroup) {
 	monitor.Post("/edit/{site}", updateMonitor)
 	monitor.Get("/history/{site}/{duration}", history)
 	monitor.Post("/history/purge/{site}", purgeHistory)
+	monitor.Get("/graph/{site}/{duration}", graph)
 
 	notification := router.Group("/notifications", auth)
 	notification.Get("/", notifications)

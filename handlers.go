@@ -16,6 +16,9 @@ import (
 	"time"
 
 	"github.com/devilcove/cookie"
+	"github.com/go-echarts/go-echarts/v2/charts"
+	"github.com/go-echarts/go-echarts/v2/opts"
+	"github.com/go-echarts/go-echarts/v2/render"
 	g "maragu.dev/gomponents"
 	h "maragu.dev/gomponents/html"
 )
@@ -528,6 +531,53 @@ func updateMonitor(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, "/", http.StatusFound)
 }
 
+func graph(w http.ResponseWriter, r *http.Request) {
+	site := r.PathValue("site")
+	duration := r.PathValue("duration")
+	var timeFrame TimeFrame
+	switch duration {
+	case "year":
+		timeFrame = year
+	case "month":
+		timeFrame = month
+	case "week":
+		timeFrame = week
+	case "all":
+		timeFrame = all
+	default:
+		timeFrame = day
+	}
+	history, err := getHistory([]string{"history", site}, timeFrame)
+	if err != nil {
+		log.Println("get status", err)
+		http.Error(w, "unable to access database: "+err.Error(), http.StatusInternalServerError)
+		return
+	}
+	slices.Reverse(history)
+	snip := chart(history, site, duration)
+
+	if err := layoutGraph("History", []g.Node{
+		h.H2(g.Text("Uptime History")),
+		h.Div(
+			linkButton("/monitor/graph/"+site+"/day", "day"),
+			linkButton("/monitor/graph/"+site+"/week", "week"),
+			linkButton("/monitor/graph/"+site+"/month", "month"),
+			linkButton("/monitor/graph/"+site+"/year", "year"),
+			linkButton("/monitor/graph/"+site+"/all", "all time"),
+			linkButton("/", "Home"),
+		),
+		g.If(history == nil, h.P(g.Text("No data for time period"))),
+		h.P(g.Text(strconv.Itoa(len(history)) + " records")),
+		h.Div(
+			h.Style("margin:auto;"),
+			g.Raw(snip.Element),
+		),
+		g.Raw(snip.Script),
+	}).Render(w); err != nil {
+		log.Println("render error", err)
+	}
+}
+
 func history(w http.ResponseWriter, r *http.Request) {
 	site := r.PathValue("site")
 	duration := r.PathValue("duration")
@@ -551,6 +601,7 @@ func history(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	slices.Reverse(history)
+
 	if err := layout("History", []g.Node{
 		h.H2(g.Text("Uptime History")),
 		h.Div(
@@ -590,7 +641,7 @@ func validateURL(s string) bool {
 func notifications(w http.ResponseWriter, r *http.Request) {
 	admin := isAdmin(r)
 	notifications := getAllNotifications()
-	rows := []g.Node{}
+	rows := make([]g.Node, 0, len(notifications))
 	for _, n := range notifications {
 		row := h.Tr(
 			h.Td(g.Text(n.Name)),
@@ -935,6 +986,7 @@ func details(w http.ResponseWriter, r *http.Request) {
 		h.P(h.A(h.Href(monitor.URL), g.Text(monitor.URL))),
 		h.Div(
 			linkButton("/monitor/history/"+site+"/day", "History"),
+			linkButton("/monitor/graph/"+site+"/day", "Graph"),
 			g.If(isAdmin(r),
 				g.Group{
 					g.If(monitor.Active, linkButton("/monitor/pause/"+site, "Pause")),
@@ -1011,4 +1063,32 @@ func purgeHistory(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	http.Redirect(w, r, r.Referer(), http.StatusFound)
+}
+
+func chart(history []Status, site, duration string) render.ChartSnippet {
+	line := charts.NewLine()
+	line.SetGlobalOptions(
+		charts.WithInitializationOpts(opts.Initialization{
+			Theme: "dark",
+		}),
+		charts.WithTitleOpts(opts.Title{
+			Title:    site,
+			Subtitle: duration,
+		}),
+	)
+	xAxis := make([]string, len(history))
+	response := make([]opts.LineData, len(history))
+	for i, t := range history {
+		xAxis[i] = t.Time.Format(time.DateTime)
+		response[i] = opts.LineData{Value: t.ResponseTime.Milliseconds()}
+		log.Println("graph data", xAxis[i], response[i].Value)
+	}
+	line.SetXAxis(xAxis).
+		AddSeries("Response Time(msec)", response).
+		SetSeriesOptions(charts.WithLineChartOpts(opts.LineChart{Smooth: opts.Bool(true)}))
+	snippet := line.RenderSnippet()
+	log.Println(snippet.Element)
+	log.Println(snippet.Option)
+	log.Println(snippet.Script)
+	return snippet
 }

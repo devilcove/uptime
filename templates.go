@@ -21,6 +21,22 @@ func layout(title string, nodes []gomponents.Node) gomponents.Node {
 	})
 }
 
+func layoutGraph(title string, nodes []gomponents.Node) gomponents.Node {
+	return components.HTML5(components.HTML5Props{
+		Title:    title,
+		Language: "en",
+		Head: []gomponents.Node{
+			html.Link(html.Rel("stylesheet"), html.Href("/styles.css")),
+			html.Link(html.Rel("icon"), html.Href("/favicon.ico"), html.Type("image/svg")),
+			html.Script(html.Src("https://go-echarts.github.io/go-echarts-assets/assets/echarts.min.js")),
+			html.Script(gomponents.Text("function goTo(loc) { location.href=loc }")),
+		},
+		Body: []gomponents.Node{
+			container(true, nodes...),
+		},
+	})
+}
+
 func layoutExtra(title string, nodes []gomponents.Node) gomponents.Node {
 	return components.HTML5(components.HTML5Props{
 		Title:    title,

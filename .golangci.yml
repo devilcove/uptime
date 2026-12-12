@@ -42,7 +42,6 @@ linters:
     - depguard
     - noinlineerr
     - nlreturn
-    - prealloc
     - wsl
     - wsl_v5
   exclusions:
