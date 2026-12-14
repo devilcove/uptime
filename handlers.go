@@ -1087,7 +1087,6 @@ func chart(history []Status, site, duration string) render.ChartSnippet {
 	for i, t := range history {
 		xAxis[i] = t.Time.Format(time.DateTime)
 		response[i] = opts.LineData{Value: t.ResponseTime.Milliseconds()}
-		log.Println("graph data", xAxis[i], response[i].Value)
 	}
 	line.SetXAxis(xAxis).
 		AddSeries("Response Time(msec)", response).
