@@ -89,7 +89,8 @@ func logout(w http.ResponseWriter, _ *http.Request) {
 
 func displayLogin(w http.ResponseWriter, _ *http.Request) {
 	if err := layout("Login", []g.Node{
-		h.Form(h.Class("center"),
+		h.Form(
+			h.Class("center"),
 			h.Action("/login"),
 			h.Method("POST"),
 			h.Table(
@@ -144,9 +145,11 @@ func admin(w http.ResponseWriter, r *http.Request) {
 		logins = append(logins, getUser(data.Name))
 	}
 	if err := layout("Admin", []g.Node{
-		container(true,
+		container(
+			true,
 			h.H2(g.Text("Admin Page")),
-			g.If(data.Admin,
+			g.If(
+				data.Admin,
 				h.Button(
 					g.Attr("type", "button"),
 					g.Attr("onclick", "document.getElementById('new').showModal()"),
@@ -173,7 +176,8 @@ func editUser(w http.ResponseWriter, r *http.Request) {
 
 	if err := layout("Edit User", []g.Node{
 		h.H2(g.Text("Edit User " + user.Name)),
-		h.Form(h.Class("center"),
+		h.Form(
+			h.Class("center"),
 			h.Action("/user/"+user.Name),
 			h.Method("POST"),
 			h.Div(
@@ -827,7 +831,8 @@ func displayEditnotification(w http.ResponseWriter, r *http.Request) {
 	if err := layout("Edit Notification", []g.Node{
 		h.H1(g.Text("Edit Notification")),
 		h.H2(g.Text("Notifications Name: " + notify.Name)),
-		h.Form(h.Method("post"), h.Action("/notifications/edit/"+notify.Name),
+		h.Form(
+			h.Method("post"), h.Action("/notifications/edit/"+notify.Name),
 			table,
 			hidden,
 			linkButton("/notifications/", "Cancel"),
@@ -987,7 +992,8 @@ func details(w http.ResponseWriter, r *http.Request) {
 		h.Div(
 			linkButton("/monitor/history/"+site+"/day", "History"),
 			linkButton("/monitor/graph/"+site+"/day", "Graph"),
-			g.If(isAdmin(r),
+			g.If(
+				isAdmin(r),
 				g.Group{
 					g.If(monitor.Active, linkButton("/monitor/pause/"+site, "Pause")),
 					g.If(!monitor.Active, linkButton("/monitor/resume/"+site, "Resume")),
@@ -1087,8 +1093,5 @@ func chart(history []Status, site, duration string) render.ChartSnippet {
 		AddSeries("Response Time(msec)", response).
 		SetSeriesOptions(charts.WithLineChartOpts(opts.LineChart{Smooth: opts.Bool(true)}))
 	snippet := line.RenderSnippet()
-	log.Println(snippet.Element)
-	log.Println(snippet.Option)
-	log.Println(snippet.Script)
 	return snippet
 }
