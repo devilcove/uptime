@@ -124,6 +124,8 @@ func (m *Monitor) checkHTTP(ctx context.Context) Status {
 		}
 		log.Println("transitory fail for", req.URL, err)
 		time.Sleep(time.Second)
+		// reset
+		status.Time = time.Now()
 	}
 	if err != nil {
 		status.Status = err.Error()
@@ -131,6 +133,7 @@ func (m *Monitor) checkHTTP(ctx context.Context) Status {
 		if urlError, ok := errors.AsType[*url.Error](err); ok {
 			status.Status = urlError.Unwrap().Error() + " " + timeout.String()
 		}
+		status.ResponseTime = 0
 		return status
 	}
 	defer resp.Body.Close()
